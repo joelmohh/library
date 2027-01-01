@@ -50,6 +50,10 @@ async function fetchBookDataFromISBN(isbn, modalType = 'new') {
             const bookData = data.data;
             
             const prefix = modalType === 'edit' ? 'edit' : 'new';
+            const isbnInput = document.getElementById(`${prefix}BookISBN`);
+            if (!isbnInput || isbnInput.value.trim().replace(/[-\s]/g, '').toUpperCase() !== cleanISBN.toUpperCase()) {
+                return;
+            }
             
             if (bookData.title) {
                 document.getElementById(`${prefix}BookTitle`).value = bookData.title;
@@ -76,6 +80,7 @@ function addISBNValidation(inputId, buttonId, modalType) {
     const button = document.getElementById(buttonId);
     
     if (!input || !button) return;
+    let lastFetchedISBN = '';
     
     input.addEventListener('input', function() {
         const isbn = this.value.trim();
@@ -90,6 +95,11 @@ function addISBNValidation(inputId, buttonId, modalType) {
             this.classList.remove('is-invalid');
             this.classList.add('is-valid');
             button.disabled = false;
+            const cleanISBN = isbn.replace(/[-\s]/g, '').toUpperCase();
+            if (cleanISBN !== lastFetchedISBN) {
+                lastFetchedISBN = cleanISBN;
+                fetchBookDataFromISBN(isbn, modalType);
+            }
         } else {
             this.classList.remove('is-valid');
             this.classList.add('is-invalid');
@@ -100,6 +110,7 @@ function addISBNValidation(inputId, buttonId, modalType) {
     button.addEventListener('click', function() {
         const isbn = input.value.trim();
         if (validateISBN(isbn)) {
+            lastFetchedISBN = isbn.replace(/[-\s]/g, '').toUpperCase();
             fetchBookDataFromISBN(isbn, modalType);
         }
     });
